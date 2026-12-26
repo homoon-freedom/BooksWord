@@ -643,6 +643,27 @@
       return cleanTitle;
     }
 
+    function getActiveBookAndAuthor(fallbackBook = "", fallbackAuthor = "") {
+      if (selectedBook !== ALL_BOOKS && selectedBook !== UNASSIGNED) {
+        const obj = getBookObj(selectedBook);
+        return {
+          book: selectedBook,
+          author: obj?.author || fallbackAuthor || ""
+        };
+      }
+      if (fallbackBook && fallbackBook !== UNASSIGNED) {
+        const ensured = ensureBook(fallbackBook, fallbackAuthor);
+        return {
+          book: ensured,
+          author: getBookObj(ensured)?.author || fallbackAuthor || ""
+        };
+      }
+      return {
+        book: UNASSIGNED,
+        author: fallbackAuthor || ""
+      };
+    }
+
     function renderBookSelect() {
       const select = el("bookSelect");
       const options = [
@@ -930,23 +951,29 @@
           return false;
         }
 
-        const itemAuthor = String(item.author || "").trim();
-        if (item.book) {
-          selectedBook = ensureBook(item.book, itemAuthor);
-          saveLastBook(selectedBook);
-          renderBookSelect();
-        } else if (itemAuthor && selectedBook !== ALL_BOOKS && selectedBook !== UNASSIGNED) {
-          ensureBook(selectedBook, itemAuthor);
+        const resolved = getActiveBookAndAuthor(
+          String(item.book || "").trim(),
+          String(item.author || "").trim()
+        );
+        if (resolved.book && resolved.book !== UNASSIGNED) {
+          ensureBook(resolved.book, resolved.author);
+          selectedBook = resolved.book;
+          saveLastBook(resolved.book);
           renderBookSelect();
         }
 
-        el("termInput").value = String(item.term || "").trim();
+        const termVal = String(item.term || item.title || "").trim();
+        el("termInput").value = termVal;
         el("subInput").value = String(item.sub || "").trim();
         el("descInput").value = String(item.desc || "").trim();
         el("detailInput").value = String(item.detail || "").replace(/\\n/g, "\n").trim();
 
         toggleForm(true);
-        showToast("JSON 내용이 입력칸에 채워졌습니다. 저장을 누르세요.");
+        showToast(
+          resolved.book !== UNASSIGNED
+            ? `'${resolved.book}' 기준으로 채워졌습니다. 저장을 누르세요.`
+            : "JSON 내용이 입력칸에 채워졌습니다. 저장을 누르세요."
+        );
         return true;
       } catch (err) {
         showToast("JSON 형식을 확인하세요.");
@@ -992,14 +1019,9 @@
         return;
       }
 
-      const book =
-        selectedBook !== ALL_BOOKS && selectedBook !== UNASSIGNED
-          ? selectedBook
-          : editingIndex !== null && notes[editingIndex]?.book
-            ? notes[editingIndex].book
-            : UNASSIGNED;
-
-      const author = getBookObj(book)?.author || (editingIndex !== null ? notes[editingIndex]?.author || "" : "");
+      const existingBook = editingIndex !== null ? notes[editingIndex]?.book || "" : "";
+      const existingAuthor = editingIndex !== null ? notes[editingIndex]?.author || "" : "";
+      const { book, author } = getActiveBookAndAuthor(existingBook, existingAuthor);
 
       const item = { book, author, term, sub, desc, detail };
       if (editingIndex !== null) {
