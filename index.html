@@ -280,6 +280,10 @@
       border-color: #cbd5e1;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
+    .note-card.expanded {
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
     .note-head {
       display: flex;
       align-items: flex-start;
@@ -289,6 +293,7 @@
     .note-title-wrap {
       cursor: pointer;
       flex: 1;
+      min-width: 0;
     }
     .book-pill {
       display: inline-block;
@@ -343,6 +348,39 @@
       word-break: keep-all;
     }
 
+    /* Inline Expanded Detail */
+    .note-detail-box {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      line-height: 1.68;
+      color: #1e293b;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      cursor: pointer;
+    }
+    .note-card.expanded .note-detail-box {
+      display: block;
+    }
+    .detail-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .toggle-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
     /* Clickable Term Badge */
     .term-badge {
       display: inline-block;
@@ -368,114 +406,6 @@
       font-size: 12px;
       line-height: 1.6;
     }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-
-    .modal {
-      width: 100%;
-      max-width: 600px;
-      max-height: 86vh;
-      background: #fff;
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
-    }
-    .modal-header {
-      background: var(--navy);
-      color: #fff;
-      padding: 13px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .modal-title {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .modal-close {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.3);
-      background: transparent;
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .modal-close svg { width: 14px; height: 14px; }
-
-    .modal-body {
-      padding: 15px 16px;
-      overflow-y: auto;
-      font-size: 12.5px;
-      line-height: 1.68;
-      color: #1e293b;
-      white-space: pre-wrap;
-      word-break: keep-all;
-    }
-    .modal-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 9px;
-    }
-    .modal-section-label {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--mono);
-      margin: 12px 0 3px;
-    }
-    .modal-footer {
-      padding: 10px 16px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .modal-footer-right {
-      display: flex;
-      gap: 8px;
-      margin-left: auto;
-    }
-    .btn-icon-label {
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--mono);
-      font-size: 11.5px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-    }
-    .btn-icon-label:hover { background: var(--mono-soft); }
-    .btn-icon-label.primary {
-      background: var(--navy);
-      border-color: var(--navy);
-      color: #fff;
-    }
-    .btn-icon-label.primary:hover { background: #1e293b; }
-    .btn-icon-label svg { width: 14px; height: 14px; }
 
     /* Toast */
     .toast {
@@ -512,7 +442,7 @@
     <header class="header">
       <div>
         <h1 class="header-title">독서 용어 & 설명 노트</h1>
-        <p class="header-sub">책·저자 등록 · 책별 용어 추가 · JSON 붙여넣기</p>
+        <p class="header-sub">책·저자 등록 · 책별 용어 추가 · JSON 바로 붙여넣기</p>
       </div>
       <span class="count-badge" id="countBadge">0개</span>
     </header>
@@ -561,6 +491,7 @@
             <span id="toggleFormLabel">새 용어</span>
           </button>
           <div class="icon-actions">
+            <!-- 저장 -->
             <button type="button" class="icon-btn primary" id="saveBtn" title="저장">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
@@ -568,12 +499,14 @@
                 <polyline points="7 3 7 8 15 8"></polyline>
               </svg>
             </button>
-            <button type="button" class="icon-btn" id="openPasteBtn" title="JSON 붙여넣기">
+            <!-- 바로 붙여넣기 (입력칸에 자동 채움) -->
+            <button type="button" class="icon-btn" id="directPasteBtn" title="JSON 붙여넣어 입력칸 채우기">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="9" y="2" width="6" height="4" rx="1" ry="1"></rect>
                 <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"></path>
               </svg>
             </button>
+            <!-- 내보내기 -->
             <button type="button" class="icon-btn" id="exportBtn" title="JSON 내보내기">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -585,13 +518,13 @@
         </div>
 
         <div class="form-grid">
-          <input type="text" id="termInput" placeholder="용어 (예: 감정의 입자도)" />
+          <input type="text" id="termInput" placeholder="용어 또는 JSON 붙여넣기" />
           <input type="text" id="subInput" placeholder="키워드 / 페이지 (선택)" />
         </div>
 
         <div class="extra-fields" id="extraFields">
           <textarea id="descInput" placeholder="요약 설명 (desc) — 목록에 표시될 짧은 설명"></textarea>
-          <textarea id="detailInput" style="min-height: 98px;" placeholder="상세 설명 (detail) — 클릭했을 때 볼 자세한 내용"></textarea>
+          <textarea id="detailInput" style="min-height: 98px;" placeholder="상세 설명 (detail) — 눌렀을 때 펼쳐질 자세한 내용"></textarea>
         </div>
       </section>
 
@@ -601,75 +534,6 @@
         <div class="note-list" id="noteList"></div>
       </section>
     </main>
-  </div>
-
-  <!-- Detail Modal -->
-  <div class="modal-backdrop" id="detailModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h2 class="modal-title" id="detailTitle"></h2>
-        <button type="button" class="modal-close" id="closeDetailBtn" title="닫기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-      <div class="modal-body" id="detailBody"></div>
-      <div class="modal-footer">
-        <div class="modal-footer-right">
-          <button type="button" class="btn-icon-label primary" id="closeDetailBtn2" title="닫기">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            <span>확인</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- JSON Paste Modal -->
-  <div class="modal-backdrop" id="pasteModal">
-    <div class="modal">
-      <div class="modal-header">
-        <h2 class="modal-title">JSON 붙여넣기</h2>
-        <button type="button" class="modal-close" id="closePasteBtn" title="닫기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-      <div class="modal-body" style="white-space: normal;">
-        <div class="modal-sub" id="pasteTargetInfo"></div>
-        <textarea id="jsonPasteInput" style="min-height: 200px; font-family: monospace; font-size: 11.5px;" placeholder='{"term": "도덕적 지지 (Moral Support)", "author": "저자명", "sub": "관계 · 응원", "desc": "요약 설명", "detail": "상세 설명"}'></textarea>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-icon-label" id="clipboardPasteBtn" title="클립보드에서 붙여넣기">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="9" y="2" width="6" height="4" rx="1" ry="1"></rect>
-            <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"></path>
-          </svg>
-          <span>붙여넣기</span>
-        </button>
-        <div class="modal-footer-right">
-          <button type="button" class="btn-icon-label" id="cancelPasteBtn" title="취소">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
-            </svg>
-            <span>취소</span>
-          </button>
-          <button type="button" class="btn-icon-label primary" id="applyPasteBtn" title="추가하기">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            <span>추가</span>
-          </button>
-        </div>
-      </div>
-    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -707,6 +571,7 @@
     let notes = loadNotes();
     let selectedBook = ALL_BOOKS;
     let editingIndex = null;
+    const expandedSet = new Set();
 
     const el = (id) => document.getElementById(id);
 
@@ -874,6 +739,42 @@
       return safe;
     }
 
+    function toggleCardExpand(idx) {
+      if (expandedSet.has(idx)) {
+        expandedSet.delete(idx);
+      } else {
+        expandedSet.add(idx);
+      }
+      const card = document.querySelector(`.note-card[data-idx="${idx}"]`);
+      if (card) {
+        const isOpen = expandedSet.has(idx);
+        card.classList.toggle("expanded", isOpen);
+        const hint = card.querySelector(".toggle-hint");
+        if (hint) hint.textContent = isOpen ? "간략히 보기 ▲" : "상세 보기 ▼";
+      } else {
+        renderList();
+      }
+    }
+
+    function jumpToTerm(idx) {
+      expandedSet.add(idx);
+      renderList();
+      const target = document.querySelector(`.note-card[data-idx="${idx}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function handleCardClick(e, idx) {
+      const badge = e.target.closest(".term-badge");
+      if (badge) {
+        e.stopPropagation();
+        jumpToTerm(Number(badge.dataset.idx));
+        return;
+      }
+      toggleCardExpand(idx);
+    }
+
     function renderList() {
       const q = el("searchInput").value.trim().toLowerCase();
       const filtered = notes
@@ -900,10 +801,13 @@
       listEl.innerHTML = filtered.map((n) => {
         const author = n.author || getBookObj(n.book)?.author || "";
         const bookLabel = author ? `${n.book || UNASSIGNED} · ${author}` : (n.book || UNASSIGNED);
+        const isExpanded = expandedSet.has(n._idx);
+        const hasDetail = Boolean(n.detail && n.detail.trim());
+
         return `
-          <article class="note-card">
+          <article class="note-card ${isExpanded ? "expanded" : ""}" data-idx="${n._idx}">
             <div class="note-head">
-              <div class="note-title-wrap" onclick="openDetail(${n._idx})">
+              <div class="note-title-wrap" onclick="toggleCardExpand(${n._idx})">
                 <span class="book-pill">${escapeHtml(bookLabel)}</span>
                 <span class="note-term">${escapeHtml(n.term)}</span>
                 ${n.sub ? `<span class="note-sub">${escapeHtml(n.sub)}</span>` : ""}
@@ -926,36 +830,14 @@
                 </button>
               </div>
             </div>
-            ${n.desc ? `<p class="note-desc" onclick="handleDescClick(event, ${n._idx})">${linkifyTerms(n.desc, n.term)}</p>` : ""}
+            ${n.desc ? `<p class="note-desc" onclick="handleCardClick(event, ${n._idx})">${linkifyTerms(n.desc, n.term)}</p>` : ""}
+            ${hasDetail ? `
+              <div class="note-detail-box" onclick="handleCardClick(event, ${n._idx})"><div class="detail-label">상세 설명</div>${linkifyTerms(n.detail, n.term)}</div>
+              <div class="toggle-hint" onclick="toggleCardExpand(${n._idx})">${isExpanded ? "간략히 보기 ▲" : "상세 보기 ▼"}</div>
+            ` : ""}
           </article>
         `;
       }).join("");
-    }
-
-    function handleDescClick(e, idx) {
-      const badge = e.target.closest(".term-badge");
-      if (badge) {
-        e.stopPropagation();
-        openDetail(Number(badge.dataset.idx));
-        return;
-      }
-      openDetail(idx);
-    }
-
-    function openDetail(idx) {
-      const n = notes[idx];
-      if (!n) return;
-      const author = n.author || getBookObj(n.book)?.author || "";
-      el("detailTitle").textContent = n.term;
-      el("detailBody").innerHTML = `
-        <div class="modal-sub">책: ${escapeHtml(n.book || UNASSIGNED)}${author ? ` · 저자: ${escapeHtml(author)}` : ""}${n.sub ? ` · ${escapeHtml(n.sub)}` : ""}</div>
-        ${n.desc ? `<div class="modal-section-label">요약</div><div>${linkifyTerms(n.desc, n.term)}</div>` : ""}
-        ${n.detail ? `<div class="modal-section-label">상세 설명</div><div>${linkifyTerms(n.detail, n.term)}</div>` : ""}
-      `;
-      el("detailBody").querySelectorAll(".term-badge").forEach((b) => {
-        b.addEventListener("click", () => openDetail(Number(b.dataset.idx)));
-      });
-      el("detailModal").classList.add("open");
     }
 
     function toggleForm(forceOpen) {
@@ -998,8 +880,71 @@
       if (!n) return;
       if (!confirm(`'${n.term}' 항목을 삭제할까요?`)) return;
       notes.splice(idx, 1);
+      expandedSet.clear();
       persistAll();
       showToast("삭제되었습니다.");
+    }
+
+    function normalizeJsonText(raw) {
+      let text = String(raw || "").trim();
+      if (text.startsWith("```")) {
+        text = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+      }
+      return text;
+    }
+
+    function fillFormFromJsonString(raw) {
+      const trimmed = normalizeJsonText(raw);
+      if (!trimmed) return false;
+      try {
+        const parsed = JSON.parse(trimmed);
+        const item = Array.isArray(parsed) ? parsed[0] : parsed;
+        if (!item || typeof item !== "object") {
+          showToast("유효한 JSON 객체가 아닙니다.");
+          return false;
+        }
+
+        const itemAuthor = String(item.author || "").trim();
+        if (item.book) {
+          selectedBook = ensureBook(item.book, itemAuthor);
+          renderBookSelect();
+        } else if (itemAuthor && selectedBook !== ALL_BOOKS && selectedBook !== UNASSIGNED) {
+          ensureBook(selectedBook, itemAuthor);
+          renderBookSelect();
+        }
+
+        el("termInput").value = String(item.term || "").trim();
+        el("subInput").value = String(item.sub || "").trim();
+        el("descInput").value = String(item.desc || "").trim();
+        el("detailInput").value = String(item.detail || "").replace(/\\n/g, "\n").trim();
+
+        toggleForm(true);
+        showToast("JSON 내용이 입력칸에 채워졌습니다. 저장을 누르세요.");
+        return true;
+      } catch (err) {
+        showToast("JSON 형식을 확인하세요.");
+        return false;
+      }
+    }
+
+    async function handleDirectPaste() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          if (text && text.trim()) {
+            const ok = fillFormFromJsonString(text);
+            if (!ok) {
+              el("termInput").value = text.trim();
+              el("termInput").focus();
+            }
+            return;
+          }
+          showToast("클립보드가 비어 있습니다.");
+          return;
+        }
+      } catch (_) {}
+      el("termInput").focus();
+      showToast("용어 입력창에 길게 눌러 붙여넣으세요.");
     }
 
     function handleSave() {
@@ -1011,6 +956,12 @@
       if (!term) {
         showToast("용어(term)를 입력하세요.");
         el("termInput").focus();
+        return;
+      }
+
+      const normalized = normalizeJsonText(term);
+      if (normalized.startsWith("{") || normalized.startsWith("[")) {
+        fillFormFromJsonString(normalized);
         return;
       }
 
@@ -1029,81 +980,11 @@
         showToast("수정 내용이 저장되었습니다.");
       } else {
         notes.unshift(item);
+        expandedSet.clear();
         showToast(`'${book}'에 저장되었습니다.`);
       }
       resetForm();
       persistAll();
-    }
-
-    async function pasteFromClipboard() {
-      const ta = el("jsonPasteInput");
-      try {
-        if (navigator.clipboard && navigator.clipboard.readText) {
-          const text = await navigator.clipboard.readText();
-          if (text) {
-            ta.value = text;
-            ta.focus();
-            showToast("클립보드에서 붙여넣었습니다.");
-            return;
-          }
-        }
-      } catch (_) {}
-      ta.focus();
-      showToast("입력창을 길게 눌러 붙여넣으세요.");
-    }
-
-    function applyJsonPaste() {
-      const raw = el("jsonPasteInput").value.trim();
-      if (!raw) {
-        showToast("JSON 내용을 붙여넣으세요.");
-        return;
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        const items = Array.isArray(parsed) ? parsed : [parsed];
-        let added = 0;
-
-        items.forEach((item) => {
-          if (!item || !item.term) return;
-          const itemAuthor = String(item.author || "").trim();
-          const book = item.book
-            ? ensureBook(item.book, itemAuthor)
-            : selectedBook !== ALL_BOOKS && selectedBook !== UNASSIGNED
-              ? (itemAuthor && ensureBook(selectedBook, itemAuthor), selectedBook)
-              : UNASSIGNED;
-
-          const author = itemAuthor || getBookObj(book)?.author || "";
-
-          const clean = {
-            book,
-            author,
-            term: String(item.term).trim(),
-            sub: String(item.sub || "").trim(),
-            desc: String(item.desc || "").trim(),
-            detail: String(item.detail || "").trim()
-          };
-          const existIdx = notes.findIndex(
-            (n) => n.term === clean.term && (n.book || UNASSIGNED) === clean.book
-          );
-          if (existIdx >= 0) {
-            notes[existIdx] = clean;
-          } else {
-            notes.unshift(clean);
-          }
-          added++;
-        });
-
-        if (added === 0) {
-          showToast("유효한 'term' 항목이 없습니다.");
-          return;
-        }
-        persistAll();
-        el("jsonPasteInput").value = "";
-        el("pasteModal").classList.remove("open");
-        showToast(`${added}개 항목을 반영했습니다.`);
-      } catch (err) {
-        alert("JSON 형식이 올바르지 않습니다.\n" + err.message);
-      }
     }
 
     function exportJson() {
@@ -1138,31 +1019,17 @@
       else toggleForm();
     });
     el("saveBtn").addEventListener("click", handleSave);
+    el("directPasteBtn").addEventListener("click", handleDirectPaste);
+    el("exportBtn").addEventListener("click", exportJson);
     el("searchInput").addEventListener("input", renderList);
 
-    el("openPasteBtn").addEventListener("click", () => {
-      const targetLabel =
-        selectedBook !== ALL_BOOKS && selectedBook !== UNASSIGNED ? selectedBook : UNASSIGNED;
-      const author = getBookObj(targetLabel)?.author || "";
-      el("pasteTargetInfo").innerHTML =
-        `현재 연결 책: <b>${escapeHtml(targetLabel)}</b>${author ? ` (${escapeHtml(author)})` : ""} · JSON에 <code>"book"</code>, <code>"author"</code> 키가 있으면 자동 반영됩니다.`;
-      el("pasteModal").classList.add("open");
-      setTimeout(() => el("jsonPasteInput").focus(), 100);
-    });
-    el("clipboardPasteBtn").addEventListener("click", pasteFromClipboard);
-    el("closePasteBtn").addEventListener("click", () => el("pasteModal").classList.remove("open"));
-    el("cancelPasteBtn").addEventListener("click", () => el("pasteModal").classList.remove("open"));
-    el("applyPasteBtn").addEventListener("click", applyJsonPaste);
-
-    el("exportBtn").addEventListener("click", exportJson);
-
-    el("closeDetailBtn").addEventListener("click", () => el("detailModal").classList.remove("open"));
-    el("closeDetailBtn2").addEventListener("click", () => el("detailModal").classList.remove("open"));
-
-    [el("detailModal"), el("pasteModal")].forEach((modal) => {
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) modal.classList.remove("open");
-      });
+    el("termInput").addEventListener("paste", (e) => {
+      const pasted = (e.clipboardData || window.clipboardData).getData("text");
+      const normalized = normalizeJsonText(pasted);
+      if (normalized && (normalized.startsWith("{") || normalized.startsWith("["))) {
+        e.preventDefault();
+        fillFormFromJsonString(normalized);
+      }
     });
 
     renderBookSelect();
