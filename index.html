@@ -358,7 +358,6 @@
       font-size: 12px;
       line-height: 1.68;
       color: #1e293b;
-      white-space: pre-wrap;
       word-break: keep-all;
       cursor: pointer;
     }
@@ -368,6 +367,22 @@
     .detail-subheading {
       font-weight: 600;
       color: #0f172a;
+    }
+
+    /* Hanging indent for bulleted / numbered lines */
+    .rich-line {
+      display: block;
+    }
+    .rich-line.bullet-hang {
+      padding-left: 1.35em;
+      text-indent: -1.35em;
+    }
+    .rich-line.blank {
+      height: 0.55em;
+    }
+    .bullet-marker {
+      display: inline-block;
+      margin-right: 0.25em;
     }
 
     /* Registered Term Highlight (Blue Bold) */
@@ -444,27 +459,36 @@
     .modal-close svg { width: 14px; height: 14px; }
 
     .modal-body {
-      padding: 15px 16px;
+      padding: 12px 16px;
       overflow-y: auto;
       overscroll-behavior: contain;
-      font-size: 12.5px;
-      line-height: 1.68;
+      font-size: 12px;
+      line-height: 1.55;
       color: #1e293b;
-      white-space: pre-wrap;
       word-break: keep-all;
     }
-    .modal-meta {
+    .modal-book-author {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+    .modal-keyword {
       font-size: 11px;
       color: var(--muted);
-      margin-bottom: 10px;
+      margin-top: 2px;
+      margin-bottom: 6px;
     }
     .modal-desc {
-      margin-bottom: 10px;
+      margin: 0 0 6px;
       color: #334155;
+      line-height: 1.5;
     }
     .modal-detail {
-      padding-top: 10px;
+      margin: 0;
+      padding-top: 6px;
       border-top: 1px dashed var(--border);
+      line-height: 1.55;
     }
     .modal-footer {
       padding: 10px 16px;
@@ -911,20 +935,35 @@
       const lines = String(text || "").split("\n");
       return lines
         .map((line) => {
+          const trimmed = line.trim();
+          if (!trimmed) {
+            return `<span class="rich-line blank"></span>`;
+          }
+          const bulletMatch = line.match(/^\s*([-•])\s+(.*)$/);
+          if (bulletMatch) {
+            const marker = bulletMatch[1];
+            const restHtml = linkifyPlainSegment(bulletMatch[2], matchers);
+            return `<span class="rich-line bullet-hang"><span class="bullet-marker">${escapeHtml(marker)}</span>${restHtml}</span>`;
+          }
           const isSub = withSubheadings && /^\s*\d+\.\s+/.test(line);
           const htmlLine = linkifyPlainSegment(line, matchers);
-          return isSub ? `<span class="detail-subheading">${htmlLine}</span>` : htmlLine;
+          return isSub
+            ? `<span class="rich-line detail-subheading">${htmlLine}</span>`
+            : `<span class="rich-line">${htmlLine}</span>`;
         })
-        .join("\n");
+        .join("");
     }
 
     function openTermModal(idx) {
       const n = notes[idx];
       if (!n) return;
       const author = n.author || getBookObj(n.book)?.author || "";
+      const bookAuthorLabel = author ? `${n.book || UNASSIGNED} · ${author}` : (n.book || UNASSIGNED);
+
       el("termModalTitle").textContent = n.term;
       el("termModalBody").innerHTML = `
-        <div class="modal-meta">${escapeHtml(n.book || UNASSIGNED)}${author ? ` · ${escapeHtml(author)}` : ""}${n.sub ? ` · ${escapeHtml(n.sub)}` : ""}</div>
+        <div class="modal-book-author">${escapeHtml(bookAuthorLabel)}</div>
+        ${n.sub ? `<div class="modal-keyword">${escapeHtml(n.sub)}</div>` : `<div style="height:4px;"></div>`}
         ${n.desc ? `<div class="modal-desc">${formatRichText(n.desc, n.term, false)}</div>` : ""}
         ${n.detail ? `<div class="modal-detail">${formatRichText(n.detail, n.term, true)}</div>` : ""}
       `;
@@ -1016,7 +1055,7 @@
                 </button>
               </div>
             </div>
-            ${n.desc ? `<p class="note-desc" onclick="handleCardClick(event, ${n._idx})">${formatRichText(n.desc, n.term, false)}</p>` : ""}
+            ${n.desc ? `<div class="note-desc" onclick="handleCardClick(event, ${n._idx})">${formatRichText(n.desc, n.term, false)}</div>` : ""}
             ${hasDetail ? `<div class="note-detail-box" onclick="handleCardClick(event, ${n._idx})">${formatRichText(n.detail, n.term, true)}</div>` : ""}
           </article>
         `;
