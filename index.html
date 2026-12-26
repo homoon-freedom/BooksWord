@@ -3,425 +3,601 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="apple-touch-icon" sizes="180x180" href="./images/apple-touch-icon.png" />
-  <link rel="icon" type="image/png" sizes="180x180" href="./images/apple-touch-icon.png" />
-  <title>독서 용어 &amp; 설명 노트</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="./images/apple-touch-icon.png" />
+  <title>독서 용어 & 설명 노트</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --navy: #0f1f38;
-      --navy-2: #192f52;
-      --ink: #111827;
-      --muted: #6b7280;
-      --line: #e2e8f0;
-      --accent: #0f1f38;
-      --pill-bg: #eef2f7;
-      --font: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --navy: #141e30;
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --border: #e5e9f0;
+      --text: #1f2937;
+      --muted: #64748b;
+      --mono: #334155;
+      --mono-soft: #f1f5f9;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
+      font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
       background: var(--bg);
-      color: var(--ink);
-      font-family: var(--font);
-      line-height: 1.55;
-      -webkit-text-size-adjust: 100%;
+      color: var(--text);
+      font-size: 12.5px;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .topbar {
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 24px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Header */
+    .header {
       background: var(--navy);
-      color: #ffffff;
-      padding: 18px 16px;
+      color: #fff;
+      padding: 18px 16px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       position: sticky;
       top: 0;
       z-index: 20;
     }
-
-    .topbar-inner {
-      max-width: 760px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .topbar h1 {
+    .header-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
     }
-
-    .topbar p {
-      margin: 2px 0 0;
-      font-size: 11.5px;
+    .header-sub {
+      margin: 3px 0 0;
+      font-size: 11px;
       color: #cbd5e1;
     }
-
     .count-badge {
       background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      font-size: 11.5px;
+      color: #e2e8f0;
+      font-size: 10.5px;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
       white-space: nowrap;
     }
 
-    .wrap {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 14px 12px 64px;
+    /* Main Container */
+    .container {
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+      flex: 1;
     }
 
     .panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: 0 2px 10px rgba(15, 31, 56, 0.04);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+      box-shadow: var(--shadow);
     }
 
-    .book-row {
+    /* Book Register & Selector */
+    .book-register-row {
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .book-select-row {
-      display: flex;
-      gap: 8px;
+      grid-template-columns: 1.35fr 1fr 38px;
+      gap: 7px;
       align-items: center;
     }
-
-    .book-select-row select {
+    .book-select-row {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    select {
       flex: 1;
       min-width: 0;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 16px;
-      font-family: var(--font);
-      color: var(--ink);
-      background: #ffffff;
-    }
-
-    textarea {
-      min-height: 92px;
-      resize: vertical;
-      line-height: 1.5;
-    }
-
-    .btn {
-      border: 1px solid var(--line);
-      background: #ffffff;
-      color: var(--ink);
-      border-radius: 10px;
-      height: 40px;
-      padding: 0 12px;
+      height: 38px;
+      font-family: inherit;
       font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+      color: var(--text);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 10px;
+      outline: none;
+    }
+    select:focus {
+      border-color: var(--mono);
+      box-shadow: 0 0 0 3px rgba(51, 65, 85, 0.1);
+    }
+
+    .mono-icon-btn {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--mono);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
     }
-
-    .btn.primary {
+    .mono-icon-btn:hover { background: var(--mono-soft); }
+    .mono-icon-btn.solid {
       background: var(--navy);
       border-color: var(--navy);
-      color: #ffffff;
+      color: #fff;
+    }
+    .mono-icon-btn.solid:hover { background: #1e293b; }
+    .mono-icon-btn svg {
+      width: 16px;
+      height: 16px;
     }
 
-    .btn.icon-only {
-      width: 40px;
-      padding: 0;
-    }
-
-    .entry-head {
+    /* Toolbar */
+    .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 10px;
     }
 
-    .entry-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--navy);
-    }
-
-    .entry-actions {
-      display: flex;
+    .btn-add {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
+    .btn-add:hover { background: var(--mono-soft); }
+    .btn-add.active {
+      border-color: var(--navy);
+      color: #fff;
+      background: var(--navy);
+    }
+    .btn-add svg { width: 14px; height: 14px; }
 
-    .form-grid {
+    .icon-actions {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      gap: 7px;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--mono);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .icon-btn:hover { background: var(--mono-soft); }
+    .icon-btn.primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+    .icon-btn.primary:hover { background: #1e293b; }
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
     }
 
-    .form-row-2 {
+    /* Inputs */
+    .form-grid {
+      margin-top: 10px;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
+    .extra-fields {
+      display: none;
+      margin-top: 8px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .extra-fields.open {
+      display: flex;
+    }
+    input[type="text"], textarea {
+      width: 100%;
+      min-width: 0;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input[type="text"]::placeholder, textarea::placeholder {
+      color: #94a3b8;
+      font-size: 12px;
+    }
+    input[type="text"]:focus, textarea:focus {
+      border-color: var(--mono);
+      box-shadow: 0 0 0 3px rgba(51, 65, 85, 0.1);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+      line-height: 1.5;
+    }
 
+    /* Search */
+    .search-input {
+      background: #f8fafc !important;
+    }
+
+    /* Note Cards */
     .note-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
+      margin-top: 10px;
     }
-
     .note-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 14px;
-      cursor: pointer;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-
     .note-card:hover {
-      border-color: #94a3b8;
-      box-shadow: 0 4px 14px rgba(15, 31, 56, 0.06);
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
-
-    .note-top {
+    .note-card.expanded {
+      border-color: #cbd5e1;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .note-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 6px;
     }
-
-    .note-book {
+    .note-title-wrap {
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+    .book-pill {
       display: inline-block;
-      background: var(--pill-bg);
-      color: var(--navy-2);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
-      padding: 3px 9px;
+      color: var(--navy);
+      background: #e2e8f0;
+      padding: 2px 7px;
       border-radius: 999px;
+      margin-bottom: 4px;
     }
-
-    .note-card-actions {
+    .note-term {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.38;
+    }
+    .note-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: 2px;
+      display: block;
+    }
+    .card-actions {
       display: flex;
-      gap: 4px;
+      gap: 5px;
       flex-shrink: 0;
     }
-
-    .note-term {
-      margin: 0 0 4px;
-      font-size: 15.5px;
-      font-weight: 700;
-      color: var(--ink);
+    .mini-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--mono);
     }
-
-    .note-sub {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
+    .mini-btn:hover { background: var(--mono-soft); }
+    .mini-btn svg { width: 14px; height: 14px; }
 
     .note-desc {
-      margin: 0;
-      font-size: 13px;
-      color: #374151;
-      line-height: 1.55;
-      white-space: pre-line;
+      margin: 7px 0 0;
+      font-size: 12px;
+      line-height: 1.62;
+      color: #334155;
+      cursor: pointer;
+      word-break: keep-all;
     }
 
-    .detail-box {
+    /* Inline Expanded Detail */
+    .note-detail-box {
       display: none;
       margin-top: 10px;
       padding-top: 10px;
-      border-top: 1px solid var(--line);
-      font-size: 13px;
-      line-height: 1.65;
-      color: #1f2937;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      line-height: 1.68;
+      color: #1e293b;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      cursor: pointer;
     }
-
-    .note-card.open .detail-box {
+    .note-card.expanded .note-detail-box {
       display: block;
     }
-
-    .detail-line {
-      margin: 0 0 6px;
-      font-weight: 400;
-      white-space: pre-line;
-    }
-
-    .detail-line:last-child {
-      margin-bottom: 0;
-    }
-
-    .detail-subhead {
+    .detail-subheading {
       font-weight: 600;
-      color: var(--ink);
+      color: #0f172a;
+    }
+
+    /* Clickable Term Badge */
+    .term-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      margin: 0 1px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--navy);
+      font-size: 10.5px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      vertical-align: baseline;
+    }
+    .term-badge:hover {
+      background: #e2e8f0;
     }
 
     .empty {
       text-align: center;
+      padding: 32px 14px;
       color: var(--muted);
-      font-size: 13px;
-      padding: 28px 12px;
+      font-size: 12px;
+      line-height: 1.6;
     }
 
-    @media (max-width: 640px) {
-      .wrap {
-        padding: 12px 10px 56px;
-      }
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
 
-      .book-row,
-      .form-row-2 {
-        grid-template-columns: 1fr;
-      }
-
-      .topbar h1 {
-        font-size: 14.5px;
-      }
-
-      .topbar p {
-        font-size: 10.5px;
-      }
-
-      .note-term {
-        font-size: 14px;
-      }
-
-      .note-desc,
-      .detail-box {
-        font-size: 12px;
-      }
+    @media (max-width: 560px) {
+      .book-register-row { grid-template-columns: 1.2fr 0.9fr 36px; gap: 6px; }
+      .mono-icon-btn { width: 36px; height: 36px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .header-title { font-size: 14.5px; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
+  <div class="app">
+    <header class="header">
       <div>
-        <h1>독서 용어 &amp; 설명 노트</h1>
-        <p>책·저자 등록 · 책별 용어 추가 · JSON 바로 붙여넣기</p>
+        <h1 class="header-title">독서 용어 & 설명 노트</h1>
+        <p class="header-sub">책·저자 등록 · 책별 용어 추가 · JSON 바로 붙여넣기</p>
       </div>
       <span class="count-badge" id="countBadge">0개</span>
-    </div>
-  </header>
+    </header>
 
-  <main class="wrap">
-    <section class="panel">
-      <div class="book-row">
-        <input id="newBookTitle" type="text" placeholder="새 책 제목 (예: 《감정의 발견》)" />
-        <input id="newBookAuthor" type="text" placeholder="저자 이름 (선택)" />
-        <button id="addBookBtn" class="btn primary icon-only" type="button" title="책 등록" aria-label="책 등록">+</button>
-      </div>
-      <div class="book-select-row">
-        <select id="bookSelect" aria-label="책 선택"></select>
-        <button id="editBookBtn" class="btn icon-only" type="button" title="책 수정" aria-label="책 수정">✎</button>
-        <button id="deleteBookBtn" class="btn icon-only" type="button" title="책 삭제" aria-label="책 삭제">🗑</button>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="entry-head">
-        <span class="entry-title" id="formModeLabel">+ 새 용어</span>
-        <div class="entry-actions">
-          <button id="saveNoteBtn" class="btn primary icon-only" type="button" title="저장" aria-label="저장">💾</button>
-          <button id="pasteJsonBtn" class="btn icon-only" type="button" title="JSON 붙여넣기" aria-label="JSON 붙여넣기">📋</button>
-          <button id="clearFormBtn" class="btn icon-only" type="button" title="초기화" aria-label="초기화">↺</button>
+    <main class="container">
+      <!-- Book & Author Registration & Selector -->
+      <section class="panel">
+        <div class="book-register-row">
+          <input type="text" id="newBookInput" placeholder="새 책 제목 (예: 《감정의 발견》)" />
+          <input type="text" id="newAuthorInput" placeholder="저자 이름 (선택)" />
+          <button type="button" class="mono-icon-btn solid" id="addBookBtn" title="책 등록">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+          </button>
         </div>
-      </div>
-      <div class="form-grid">
-        <div class="form-row-2">
-          <input id="termInput" type="text" placeholder="용어 또는 JSON 붙여넣기" />
-          <input id="subInput" type="text" placeholder="키워드 / 페이지 (선택)" />
+        <div class="book-select-row">
+          <select id="bookSelect" title="책 선택 및 필터"></select>
+          <button type="button" class="mono-icon-btn" id="editBookBtn" title="책·저자 수정">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+            </svg>
+          </button>
+          <button type="button" class="mono-icon-btn" id="deleteBookBtn" title="책 삭제">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              <path d="M10 11v6"></path>
+              <path d="M14 11v6"></path>
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+            </svg>
+          </button>
         </div>
-        <input id="descInput" type="text" placeholder="한 줄 요약 (선택)" />
-        <textarea id="detailInput" placeholder="상세설명&#10;1. 핵심특징: ...&#10;2. ...&#10;3. ..."></textarea>
-      </div>
-    </section>
+      </section>
 
-    <section class="panel">
-      <input id="searchInput" type="search" placeholder="용어, 책, 저자, 키워드, 내용 검색" />
-    </section>
+      <!-- Input & Actions Panel -->
+      <section class="panel">
+        <div class="toolbar">
+          <button type="button" class="btn-add" id="toggleFormBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span id="toggleFormLabel">새 용어</span>
+          </button>
+          <div class="icon-actions">
+            <!-- 저장 -->
+            <button type="button" class="icon-btn primary" id="saveBtn" title="저장">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+                <polyline points="17 21 17 13 7 13 7 21"></polyline>
+                <polyline points="7 3 7 8 15 8"></polyline>
+              </svg>
+            </button>
+            <!-- 바로 붙여넣기 (입력칸에 자동 채움) -->
+            <button type="button" class="icon-btn" id="directPasteBtn" title="JSON 붙여넣어 입력칸 채우기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2" width="6" height="4" rx="1" ry="1"></rect>
+                <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"></path>
+              </svg>
+            </button>
+            <!-- 내보내기 -->
+            <button type="button" class="icon-btn" id="exportBtn" title="JSON 내보내기">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
 
-    <section id="noteList" class="note-list"></section>
-  </main>
+        <div class="form-grid">
+          <input type="text" id="termInput" placeholder="용어 또는 JSON 붙여넣기" />
+          <input type="text" id="subInput" placeholder="키워드 / 페이지 (선택)" />
+        </div>
+
+        <div class="extra-fields" id="extraFields">
+          <textarea id="descInput" placeholder="요약 설명 (desc) — 목록에 표시될 짧은 설명"></textarea>
+          <textarea id="detailInput" style="min-height: 98px;" placeholder="상세 설명 (detail) — 눌렀을 때 펼쳐질 자세한 내용"></textarea>
+        </div>
+      </section>
+
+      <!-- Search & List Panel -->
+      <section class="panel">
+        <input type="text" class="search-input" id="searchInput" placeholder="용어, 책, 저자, 키워드, 내용 검색" />
+        <div class="note-list" id="noteList"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "reading_term_notes_v1";
-    const SUBHEAD_REGEX = /^(상세\s*설명|\d+\.\s*[^\n:：]+|[^:\n]{1,20}:)(.*)$/;
+    const BOOKS_KEY = "reading_note_books_v2";
+    const NOTES_KEY = "reading_note_notes_v2";
+    const ALL_BOOKS = "__ALL__";
+    const UNASSIGNED = "미분류";
 
-    let state = loadState();
-    let editingNoteId = null;
+    const DEFAULT_BOOKS = [
+      { title: "《감정의 발견》", author: "마크 브래킷" },
+      { title: "《감정 수업》", author: "마크 브래킷" }
+    ];
+    const DEFAULT_NOTES = [
+      {
+        book: "《감정의 발견》",
+        author: "마크 브래킷",
+        term: "과각성 (Hyperarousal)",
+        sub: "신경계 · 감정의 창",
+        desc: "교감신경이 지나치게 활성화되어 불안, 분노, 압박감, 충동적 추격 반응이 강해지는 상태.",
+        detail: "감정의 창(Window of Tolerance) 위로 벗어난 상태입니다. 심박수가 빨라지고 생각이 좁아지며 문제를 즉시 해결하려는 조급함이 커집니다."
+      },
+      {
+        book: "《감정 수업》",
+        author: "마크 브래킷",
+        term: "저각성 (Hypoarousal)",
+        sub: "신경계 · 철수 반응",
+        desc: "부교감신경의 과잉 방어로 무기력, 무감각, 침묵, 회피가 나타나는 상태.",
+        detail: "감정의 창 아래로 내려간 상태입니다. 갈등 상황에서 말이 줄어들고 머리가 하얘지며 혼자 동굴로 들어가려는 경향이 나타납니다."
+      }
+    ];
 
-    const el = {
-      countBadge: document.getElementById("countBadge"),
-      newBookTitle: document.getElementById("newBookTitle"),
-      newBookAuthor: document.getElementById("newBookAuthor"),
-      addBookBtn: document.getElementById("addBookBtn"),
-      bookSelect: document.getElementById("bookSelect"),
-      editBookBtn: document.getElementById("editBookBtn"),
-      deleteBookBtn: document.getElementById("deleteBookBtn"),
-      formModeLabel: document.getElementById("formModeLabel"),
-      saveNoteBtn: document.getElementById("saveNoteBtn"),
-      pasteJsonBtn: document.getElementById("pasteJsonBtn"),
-      clearFormBtn: document.getElementById("clearFormBtn"),
-      termInput: document.getElementById("termInput"),
-      subInput: document.getElementById("subInput"),
-      descInput: document.getElementById("descInput"),
-      detailInput: document.getElementById("detailInput"),
-      searchInput: document.getElementById("searchInput"),
-      noteList: document.getElementById("noteList")
-    };
+    let books = loadBooks();
+    let notes = loadNotes();
+    let selectedBook = ALL_BOOKS;
+    let editingIndex = null;
+    const expandedSet = new Set();
 
-    function loadState() {
+    const el = (id) => document.getElementById(id);
+
+    function loadBooks() {
       try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-        if (raw && Array.isArray(raw.books) && Array.isArray(raw.notes)) {
-          return raw;
-        }
-      } catch {}
-      return {
-        books: [{ id: "b_default", title: "게으르다는 착각", author: "데번 프라이스" }],
-        selectedBookId: "b_default",
-        notes: [
-          {
-            id: "n_sample",
-            bookId: "b_default",
-            term: "게으름의 거짓말 (The Laziness Lie)",
-            sub: "심리 · 사회 · 자기연민",
-            desc: "인간에게는 본래 '게으름'이라는 것이 존재하지 않으며, 게으름처럼 보이는 행동 뒤에는 번아웃, 두려움, 자원 부족이 숨어 있다는 통찰.",
-            detail: "상세설명\n1. 핵심특징: 생산성 중심 사회가 만든 도덕적 낙인을 해체합니다.\n2. 주요 원인: 수면 부족, 신경다양성, 정서적 소진 등 환경적 요인이 큽니다.\n3. 적용 팁: '왜 안 하지?' 대신 '지금 무엇이 고갈됐나?'로 질문을 바꿉니다."
-          }
-        ]
-      };
+        const raw = localStorage.getItem(BOOKS_KEY);
+        if (!raw) return [...DEFAULT_BOOKS];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_BOOKS];
+      } catch {
+        return [...DEFAULT_BOOKS];
+      }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function loadNotes() {
+      try {
+        const raw = localStorage.getItem(NOTES_KEY);
+        if (!raw) return [...DEFAULT_NOTES];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_NOTES];
+      } catch {
+        return [...DEFAULT_NOTES];
+      }
+    }
+
+    function persistAll() {
+      localStorage.setItem(BOOKS_KEY, JSON.stringify(books));
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+      renderBookSelect();
+      renderList();
+    }
+
+    function showToast(msg) {
+      const t = el("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2000);
     }
 
     function escapeHtml(str = "") {
@@ -429,224 +605,430 @@
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+        .replace(/"/g, "&quot;");
     }
 
-    function formatDetailHtml(detailText = "") {
-      return String(detailText)
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((line) => {
-          const match = line.match(SUBHEAD_REGEX);
-          if (match) {
-            const head = escapeHtml(match[1].trim());
-            const rest = escapeHtml(match[2].trim());
-            return `<p class="detail-line"><span class="detail-subhead">${head}</span>${rest ? ` ${rest}` : ""}</p>`;
-          }
-          return `<p class="detail-line">${escapeHtml(line)}</p>`;
+    function getBookObj(title) {
+      return books.find((b) => b.title === title) || null;
+    }
+
+    function ensureBook(title, author = "") {
+      const cleanTitle = String(title || "").trim();
+      const cleanAuthor = String(author || "").trim();
+      if (!cleanTitle || cleanTitle === UNASSIGNED) return UNASSIGNED;
+      const existing = books.find((b) => b.title === cleanTitle);
+      if (existing) {
+        if (cleanAuthor && !existing.author) existing.author = cleanAuthor;
+      } else {
+        books.push({ title: cleanTitle, author: cleanAuthor });
+      }
+      return cleanTitle;
+    }
+
+    function renderBookSelect() {
+      const select = el("bookSelect");
+      const options = [
+        `<option value="${ALL_BOOKS}">전체 책 (${notes.length})</option>`,
+        ...books.map((b) => {
+          const cnt = notes.filter((n) => (n.book || UNASSIGNED) === b.title).length;
+          const label = b.author ? `${b.title} · ${b.author}` : b.title;
+          return `<option value="${escapeHtml(b.title)}">${escapeHtml(label)} (${cnt})</option>`;
         })
-        .join("");
+      ];
+      const unassignedCnt = notes.filter((n) => !n.book || n.book === UNASSIGNED).length;
+      if (unassignedCnt > 0) {
+        options.push(`<option value="${UNASSIGNED}">${UNASSIGNED} (${unassignedCnt})</option>`);
+      }
+      select.innerHTML = options.join("");
+      select.value =
+        selectedBook === ALL_BOOKS || selectedBook === UNASSIGNED || getBookObj(selectedBook)
+          ? selectedBook
+          : ALL_BOOKS;
     }
 
-    function populateFromJsonText(text) {
-      const cleaned = text.trim();
-      if (!cleaned.startsWith("{")) return false;
+    function registerBook() {
+      const title = el("newBookInput").value.trim();
+      const author = el("newAuthorInput").value.trim();
+      if (!title) {
+        showToast("책 제목을 입력하세요.");
+        el("newBookInput").focus();
+        return;
+      }
+      const registered = ensureBook(title, author);
+      selectedBook = registered;
+      el("newBookInput").value = "";
+      el("newAuthorInput").value = "";
+      persistAll();
+      showToast(author ? `'${registered}' (${author}) 등록 완료` : `'${registered}' 등록 완료`);
+    }
+
+    function editSelectedBook() {
+      if (selectedBook === ALL_BOOKS || selectedBook === UNASSIGNED) {
+        showToast("수정할 책을 먼저 선택하세요.");
+        return;
+      }
+      const current = getBookObj(selectedBook);
+      if (!current) return;
+
+      const nextTitle = prompt("책 제목을 입력하세요.", current.title);
+      if (nextTitle === null) return;
+      const cleanTitle = nextTitle.trim();
+      if (!cleanTitle) return;
+
+      const nextAuthor = prompt("저자 이름을 입력하세요.", current.author || "");
+      if (nextAuthor === null) return;
+      const cleanAuthor = nextAuthor.trim();
+
+      if (cleanTitle !== current.title && books.some((b) => b.title === cleanTitle)) {
+        showToast("이미 등록된 책 제목입니다.");
+        return;
+      }
+
+      const oldTitle = current.title;
+      current.title = cleanTitle;
+      current.author = cleanAuthor;
+      notes = notes.map((n) =>
+        n.book === oldTitle ? { ...n, book: cleanTitle, author: cleanAuthor || n.author || "" } : n
+      );
+      selectedBook = cleanTitle;
+      persistAll();
+      showToast("책·저자 정보가 수정되었습니다.");
+    }
+
+    function deleteSelectedBook() {
+      if (selectedBook === ALL_BOOKS || selectedBook === UNASSIGNED) {
+        showToast("삭제할 책을 먼저 선택하세요.");
+        return;
+      }
+      if (!confirm(`'${selectedBook}' 책을 삭제할까요?\n(용어는 '미분류'로 유지됩니다.)`)) return;
+      books = books.filter((b) => b.title !== selectedBook);
+      notes = notes.map((n) => (n.book === selectedBook ? { ...n, book: UNASSIGNED } : n));
+      selectedBook = ALL_BOOKS;
+      persistAll();
+      showToast("책이 삭제되었습니다.");
+    }
+
+    function getMatchKey(term) {
+      return String(term || "").split("(")[0].trim();
+    }
+
+    function linkifyTerms(text, currentTerm) {
+      let safe = escapeHtml(text || "");
+      const targets = notes
+        .map((n, idx) => ({ key: getMatchKey(n.term), idx, term: n.term }))
+        .filter((item) => item.key.length >= 2 && item.term !== currentTerm)
+        .sort((a, b) => b.key.length - a.key.length);
+
+      targets.forEach(({ key, idx }) => {
+        const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(escapedKey, "g");
+        safe = safe.replace(regex, `<span class="term-badge" data-idx="${idx}">${key}</span>`);
+      });
+      return safe;
+    }
+
+    function formatDetailText(text, currentTerm) {
+      const linked = linkifyTerms(text || "", currentTerm);
+      return linked
+        .split("\n")
+        .map((line) => {
+          if (/^\s*\d+\.\s+/.test(line)) {
+            return `<span class="detail-subheading">${line}</span>`;
+          }
+          return line;
+        })
+        .join("\n");
+    }
+
+    function toggleCardExpand(idx) {
+      if (expandedSet.has(idx)) {
+        expandedSet.delete(idx);
+      } else {
+        expandedSet.add(idx);
+      }
+      const card = document.querySelector(`.note-card[data-idx="${idx}"]`);
+      if (card) {
+        card.classList.toggle("expanded", expandedSet.has(idx));
+      } else {
+        renderList();
+      }
+    }
+
+    function jumpToTerm(idx) {
+      expandedSet.add(idx);
+      renderList();
+      const target = document.querySelector(`.note-card[data-idx="${idx}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function handleCardClick(e, idx) {
+      const badge = e.target.closest(".term-badge");
+      if (badge) {
+        e.stopPropagation();
+        jumpToTerm(Number(badge.dataset.idx));
+        return;
+      }
+      toggleCardExpand(idx);
+    }
+
+    function renderList() {
+      const q = el("searchInput").value.trim().toLowerCase();
+      const filtered = notes
+        .map((n, idx) => ({ ...n, _idx: idx }))
+        .filter((n) => {
+          const bookMatch =
+            selectedBook === ALL_BOOKS || (n.book || UNASSIGNED) === selectedBook;
+          if (!bookMatch) return false;
+          if (!q) return true;
+          const bookAuthor = getBookObj(n.book)?.author || "";
+          return [n.book, n.author, bookAuthor, n.term, n.sub, n.desc, n.detail].some((v) =>
+            String(v || "").toLowerCase().includes(q)
+          );
+        });
+
+      el("countBadge").textContent = `${filtered.length}개`;
+
+      const listEl = el("noteList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty">표시할 용어가 없습니다.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((n) => {
+        const author = n.author || getBookObj(n.book)?.author || "";
+        const bookLabel = author ? `${n.book || UNASSIGNED} · ${author}` : (n.book || UNASSIGNED);
+        const isExpanded = expandedSet.has(n._idx);
+        const hasDetail = Boolean(n.detail && n.detail.trim());
+
+        return `
+          <article class="note-card ${isExpanded ? "expanded" : ""}" data-idx="${n._idx}">
+            <div class="note-head">
+              <div class="note-title-wrap" onclick="toggleCardExpand(${n._idx})">
+                <span class="book-pill">${escapeHtml(bookLabel)}</span>
+                <span class="note-term">${escapeHtml(n.term)}</span>
+                ${n.sub ? `<span class="note-sub">${escapeHtml(n.sub)}</span>` : ""}
+              </div>
+              <div class="card-actions">
+                <button type="button" class="mini-btn" title="수정" onclick="editNote(${n._idx})">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+                  </svg>
+                </button>
+                <button type="button" class="mini-btn" title="삭제" onclick="deleteNote(${n._idx})">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    <path d="M10 11v6"></path>
+                    <path d="M14 11v6"></path>
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            ${n.desc ? `<p class="note-desc" onclick="handleCardClick(event, ${n._idx})">${linkifyTerms(n.desc, n.term)}</p>` : ""}
+            ${hasDetail ? `<div class="note-detail-box" onclick="handleCardClick(event, ${n._idx})">${formatDetailText(n.detail, n.term)}</div>` : ""}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleForm(forceOpen) {
+      const fields = el("extraFields");
+      const btn = el("toggleFormBtn");
+      const isOpen = typeof forceOpen === "boolean" ? forceOpen : !fields.classList.contains("open");
+      fields.classList.toggle("open", isOpen);
+      btn.classList.toggle("active", isOpen);
+    }
+
+    function resetForm() {
+      editingIndex = null;
+      el("termInput").value = "";
+      el("subInput").value = "";
+      el("descInput").value = "";
+      el("detailInput").value = "";
+      el("toggleFormLabel").textContent = "새 용어";
+      toggleForm(false);
+    }
+
+    function editNote(idx) {
+      const n = notes[idx];
+      if (!n) return;
+      editingIndex = idx;
+      if (n.book && n.book !== UNASSIGNED) {
+        selectedBook = ensureBook(n.book, n.author || "");
+      }
+      el("termInput").value = n.term || "";
+      el("subInput").value = n.sub || "";
+      el("descInput").value = n.desc || "";
+      el("detailInput").value = n.detail || "";
+      el("toggleFormLabel").textContent = "수정 중";
+      toggleForm(true);
+      renderBookSelect();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteNote(idx) {
+      const n = notes[idx];
+      if (!n) return;
+      if (!confirm(`'${n.term}' 항목을 삭제할까요?`)) return;
+      notes.splice(idx, 1);
+      expandedSet.clear();
+      persistAll();
+      showToast("삭제되었습니다.");
+    }
+
+    function normalizeJsonText(raw) {
+      let text = String(raw || "").trim();
+      if (text.startsWith("```")) {
+        text = text.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+      }
+      return text;
+    }
+
+    function fillFormFromJsonString(raw) {
+      const trimmed = normalizeJsonText(raw);
+      if (!trimmed) return false;
       try {
-        const obj = JSON.parse(cleaned);
-        if (obj.term !== undefined) el.termInput.value = String(obj.term);
-        if (obj.sub !== undefined) el.subInput.value = String(obj.sub);
-        if (obj.desc !== undefined) el.descInput.value = String(obj.desc);
-        if (obj.detail !== undefined) {
-          el.detailInput.value = Array.isArray(obj.detail)
-            ? obj.detail.join("\n")
-            : String(obj.detail);
+        const parsed = JSON.parse(trimmed);
+        const item = Array.isArray(parsed) ? parsed[0] : parsed;
+        if (!item || typeof item !== "object") {
+          showToast("유효한 JSON 객체가 아닙니다.");
+          return false;
         }
+
+        const itemAuthor = String(item.author || "").trim();
+        if (item.book) {
+          selectedBook = ensureBook(item.book, itemAuthor);
+          renderBookSelect();
+        } else if (itemAuthor && selectedBook !== ALL_BOOKS && selectedBook !== UNASSIGNED) {
+          ensureBook(selectedBook, itemAuthor);
+          renderBookSelect();
+        }
+
+        el("termInput").value = String(item.term || "").trim();
+        el("subInput").value = String(item.sub || "").trim();
+        el("descInput").value = String(item.desc || "").trim();
+        el("detailInput").value = String(item.detail || "").replace(/\\n/g, "\n").trim();
+
+        toggleForm(true);
+        showToast("JSON 내용이 입력칸에 채워졌습니다. 저장을 누르세요.");
         return true;
-      } catch {
+      } catch (err) {
+        showToast("JSON 형식을 확인하세요.");
         return false;
       }
     }
 
-    function renderBooks() {
-      el.bookSelect.innerHTML = "";
-      state.books.forEach((book) => {
-        const count = state.notes.filter((n) => n.bookId === book.id).length;
-        const opt = document.createElement("option");
-        opt.value = book.id;
-        opt.textContent = book.author ? `${book.title} · ${book.author} (${count})` : `${book.title} (${count})`;
-        if (book.id === state.selectedBookId) opt.selected = true;
-        el.bookSelect.appendChild(opt);
-      });
+    async function handleDirectPaste() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          if (text && text.trim()) {
+            const ok = fillFormFromJsonString(text);
+            if (!ok) {
+              el("termInput").value = text.trim();
+              el("termInput").focus();
+            }
+            return;
+          }
+          showToast("클립보드가 비어 있습니다.");
+          return;
+        }
+      } catch (_) {}
+      el("termInput").focus();
+      showToast("용어 입력창에 길게 눌러 붙여넣으세요.");
     }
 
-    function renderNotes() {
-      const q = el.searchInput.value.trim().toLowerCase();
-      const bookMap = Object.fromEntries(state.books.map((b) => [b.id, b]));
+    function handleSave() {
+      const term = el("termInput").value.trim();
+      const sub = el("subInput").value.trim();
+      const desc = el("descInput").value.trim();
+      const detail = el("detailInput").value.trim();
 
-      const filtered = state.notes.filter((n) => {
-        if (!q) return true;
-        const b = bookMap[n.bookId] || {};
-        const hay = `${n.term} ${n.sub} ${n.desc} ${n.detail} ${b.title || ""} ${b.author || ""}`.toLowerCase();
-        return hay.includes(q);
-      });
-
-      el.countBadge.textContent = `${filtered.length}개`;
-      el.noteList.innerHTML = "";
-
-      if (!filtered.length) {
-        el.noteList.innerHTML = '<div class="empty">표시할 노트가 없습니다.</div>';
+      if (!term) {
+        showToast("용어(term)를 입력하세요.");
+        el("termInput").focus();
         return;
       }
 
-      filtered.forEach((note) => {
-        const book = bookMap[note.bookId];
-        const bookLabel = book
-          ? (book.author ? `${book.title} · ${book.author}` : book.title)
-          : "미분류";
-
-        const card = document.createElement("article");
-        card.className = "note-card";
-        card.innerHTML = `
-          <div class="note-top">
-            <span class="note-book">${escapeHtml(bookLabel)}</span>
-            <div class="note-card-actions">
-              <button class="btn icon-only edit-btn" type="button" title="수정" aria-label="수정">✎</button>
-              <button class="btn icon-only del-btn" type="button" title="삭제" aria-label="삭제">🗑</button>
-            </div>
-          </div>
-          <h3 class="note-term">${escapeHtml(note.term)}</h3>
-          ${note.sub ? `<div class="note-sub">${escapeHtml(note.sub)}</div>` : ""}
-          ${note.desc ? `<p class="note-desc">${escapeHtml(note.desc)}</p>` : ""}
-          ${note.detail ? `<div class="detail-box">${formatDetailHtml(note.detail)}</div>` : ""}
-        `;
-
-        card.addEventListener("click", (e) => {
-          if (e.target.closest("button")) return;
-          if (!note.detail) return;
-          card.classList.toggle("open");
-        });
-
-        card.querySelector(".edit-btn").addEventListener("click", () => {
-          editingNoteId = note.id;
-          state.selectedBookId = note.bookId;
-          el.termInput.value = note.term;
-          el.subInput.value = note.sub || "";
-          el.descInput.value = note.desc || "";
-          el.detailInput.value = note.detail || "";
-          el.formModeLabel.textContent = "용어 수정 중";
-          renderBooks();
-          el.termInput.focus();
-        });
-
-        card.querySelector(".del-btn").addEventListener("click", () => {
-          state.notes = state.notes.filter((item) => item.id !== note.id);
-          if (editingNoteId === note.id) resetForm();
-          saveState();
-          render();
-        });
-
-        el.noteList.appendChild(card);
-      });
-    }
-
-    function resetForm() {
-      editingNoteId = null;
-      el.formModeLabel.textContent = "+ 새 용어";
-      el.termInput.value = "";
-      el.subInput.value = "";
-      el.descInput.value = "";
-      el.detailInput.value = "";
-    }
-
-    function render() {
-      renderBooks();
-      renderNotes();
-    }
-
-    el.addBookBtn.addEventListener("click", () => {
-      const title = el.newBookTitle.value.trim();
-      const author = el.newBookAuthor.value.trim();
-      if (!title) return;
-      const id = `b_${Date.now()}`;
-      state.books.push({ id, title, author });
-      state.selectedBookId = id;
-      el.newBookTitle.value = "";
-      el.newBookAuthor.value = "";
-      saveState();
-      render();
-    });
-
-    el.bookSelect.addEventListener("change", () => {
-      state.selectedBookId = el.bookSelect.value;
-      saveState();
-    });
-
-    el.editBookBtn.addEventListener("click", () => {
-      const book = state.books.find((b) => b.id === state.selectedBookId);
-      if (!book) return;
-      const nextTitle = prompt("책 제목 수정", book.title);
-      if (nextTitle === null) return;
-      const trimmedTitle = nextTitle.trim();
-      if (!trimmedTitle) return;
-      const nextAuthor = prompt("저자 이름 수정 (선택)", book.author || "");
-      book.title = trimmedTitle;
-      book.author = nextAuthor === null ? book.author : nextAuthor.trim();
-      saveState();
-      render();
-    });
-
-    el.deleteBookBtn.addEventListener("click", () => {
-      if (state.books.length <= 1) return;
-      const targetId = state.selectedBookId;
-      state.books = state.books.filter((b) => b.id !== targetId);
-      state.notes = state.notes.filter((n) => n.bookId !== targetId);
-      state.selectedBookId = state.books[0].id;
-      saveState();
-      render();
-    });
-
-    el.termInput.addEventListener("input", () => {
-      populateFromJsonText(el.termInput.value);
-    });
-
-    el.pasteJsonBtn.addEventListener("click", async () => {
-      try {
-        const text = await navigator.clipboard.readText();
-        if (!populateFromJsonText(text)) {
-          el.termInput.value = text;
-        }
-      } catch {
-        el.termInput.focus();
+      const normalized = normalizeJsonText(term);
+      if (normalized.startsWith("{") || normalized.startsWith("[")) {
+        fillFormFromJsonString(normalized);
+        return;
       }
-    });
 
-    el.saveNoteBtn.addEventListener("click", () => {
-      const term = el.termInput.value.trim();
-      if (!term) return;
-      const payload = {
-        bookId: state.selectedBookId || state.books[0]?.id || "b_default",
-        term,
-        sub: el.subInput.value.trim(),
-        desc: el.descInput.value.trim(),
-        detail: el.detailInput.value.trim()
-      };
+      const book =
+        selectedBook !== ALL_BOOKS && selectedBook !== UNASSIGNED
+          ? selectedBook
+          : editingIndex !== null && notes[editingIndex]?.book
+            ? notes[editingIndex].book
+            : UNASSIGNED;
 
-      if (editingNoteId) {
-        state.notes = state.notes.map((n) => (n.id === editingNoteId ? { ...n, ...payload } : n));
+      const author = getBookObj(book)?.author || (editingIndex !== null ? notes[editingIndex]?.author || "" : "");
+
+      const item = { book, author, term, sub, desc, detail };
+      if (editingIndex !== null) {
+        notes[editingIndex] = item;
+        showToast("수정 내용이 저장되었습니다.");
       } else {
-        state.notes.unshift({ id: `n_${Date.now()}`, ...payload });
+        notes.unshift(item);
+        expandedSet.clear();
+        showToast(`'${book}'에 저장되었습니다.`);
       }
       resetForm();
-      saveState();
-      render();
+      persistAll();
+    }
+
+    function exportJson() {
+      const payload = { books, notes };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `reading-notes-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON 백업 파일을 저장했습니다.");
+    }
+
+    // Event Bindings
+    el("addBookBtn").addEventListener("click", registerBook);
+    el("newBookInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") registerBook();
+    });
+    el("newAuthorInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") registerBook();
+    });
+    el("bookSelect").addEventListener("change", (e) => {
+      selectedBook = e.target.value;
+      renderList();
+    });
+    el("editBookBtn").addEventListener("click", editSelectedBook);
+    el("deleteBookBtn").addEventListener("click", deleteSelectedBook);
+
+    el("toggleFormBtn").addEventListener("click", () => {
+      if (editingIndex !== null) resetForm();
+      else toggleForm();
+    });
+    el("saveBtn").addEventListener("click", handleSave);
+    el("directPasteBtn").addEventListener("click", handleDirectPaste);
+    el("exportBtn").addEventListener("click", exportJson);
+    el("searchInput").addEventListener("input", renderList);
+
+    el("termInput").addEventListener("paste", (e) => {
+      const pasted = (e.clipboardData || window.clipboardData).getData("text");
+      const normalized = normalizeJsonText(pasted);
+      if (normalized && (normalized.startsWith("{") || normalized.startsWith("["))) {
+        e.preventDefault();
+        fillFormFromJsonString(normalized);
+      }
     });
 
-    el.clearFormBtn.addEventListener("click", resetForm);
-    el.searchInput.addEventListener("input", renderNotes);
-
-    render();
+    renderBookSelect();
+    renderList();
   </script>
 </body>
 </html>
