@@ -342,11 +342,12 @@
 
     .note-desc {
       margin: 7px 0 0;
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1.62;
       color: #334155;
       cursor: pointer;
-      word-break: keep-all;
+      word-break: break-all;
+      overflow-wrap: anywhere;
     }
 
     /* Inline Expanded Detail */
@@ -355,11 +356,11 @@
       margin-top: 10px;
       padding-top: 10px;
       border-top: 1px dashed var(--border);
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1.68;
       color: #1e293b;
-      white-space: pre-wrap;
-      word-break: keep-all;
+      word-break: break-all;
+      overflow-wrap: anywhere;
       cursor: pointer;
     }
     .note-card.expanded .note-detail-box {
@@ -368,6 +369,15 @@
     .detail-subheading {
       font-weight: 600;
       color: #0f172a;
+    }
+
+    .rich-line {
+      display: block;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+    }
+    .rich-line.blank {
+      height: 0.55em;
     }
 
     /* Registered Term Highlight (Blue Bold) */
@@ -447,10 +457,11 @@
       padding: 12px 16px;
       overflow-y: auto;
       overscroll-behavior: contain;
-      font-size: 12px;
+      font-size: 13px;
       line-height: 1.55;
       color: #1e293b;
-      word-break: keep-all;
+      word-break: break-all;
+      overflow-wrap: anywhere;
     }
     .modal-book-author {
       font-size: 13.5px;
@@ -466,15 +477,20 @@
     }
     .modal-desc {
       margin: 0 0 6px;
+      font-size: 13px;
       color: #334155;
       line-height: 1.5;
+      word-break: break-all;
+      overflow-wrap: anywhere;
     }
     .modal-detail {
       margin: 0;
       padding-top: 6px;
       border-top: 1px dashed var(--border);
-      white-space: pre-wrap;
+      font-size: 13px;
       line-height: 1.55;
+      word-break: break-all;
+      overflow-wrap: anywhere;
     }
     .modal-footer {
       padding: 10px 16px;
@@ -921,11 +937,16 @@
       const lines = String(text || "").split("\n");
       return lines
         .map((line) => {
+          if (!line.trim()) {
+            return `<span class="rich-line blank"></span>`;
+          }
           const isSub = withSubheadings && /^\s*\d+\.\s+/.test(line);
           const htmlLine = linkifyPlainSegment(line, matchers);
-          return isSub ? `<span class="detail-subheading">${htmlLine}</span>` : htmlLine;
+          return isSub
+            ? `<span class="rich-line detail-subheading">${htmlLine}</span>`
+            : `<span class="rich-line">${htmlLine}</span>`;
         })
-        .join("\n");
+        .join("");
     }
 
     function openTermModal(idx) {
@@ -938,7 +959,7 @@
       el("termModalBody").innerHTML = `
         <div class="modal-book-author">${escapeHtml(bookAuthorLabel)}</div>
         ${n.sub ? `<div class="modal-keyword">${escapeHtml(n.sub)}</div>` : `<div style="height:4px;"></div>`}
-        ${n.desc ? `<p class="modal-desc">${formatRichText(n.desc, n.term, false)}</p>` : ""}
+        ${n.desc ? `<div class="modal-desc">${formatRichText(n.desc, n.term, false)}</div>` : ""}
         ${n.detail ? `<div class="modal-detail">${formatRichText(n.detail, n.term, true)}</div>` : ""}
       `;
       el("termModalBody").querySelectorAll(".term-badge").forEach((badge) => {
@@ -1029,7 +1050,7 @@
                 </button>
               </div>
             </div>
-            ${n.desc ? `<p class="note-desc" onclick="handleCardClick(event, ${n._idx})">${formatRichText(n.desc, n.term, false)}</p>` : ""}
+            ${n.desc ? `<div class="note-desc" onclick="handleCardClick(event, ${n._idx})">${formatRichText(n.desc, n.term, false)}</div>` : ""}
             ${hasDetail ? `<div class="note-detail-box" onclick="handleCardClick(event, ${n._idx})">${formatRichText(n.detail, n.term, true)}</div>` : ""}
           </article>
         `;
