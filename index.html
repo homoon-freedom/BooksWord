@@ -21,6 +21,7 @@
       --muted: #64748b;
       --mono: #334155;
       --mono-soft: #f1f5f9;
+      --blue: #2563eb;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
 
@@ -369,22 +370,15 @@
       color: #0f172a;
     }
 
-    /* Clickable Term Badge */
+    /* Registered Term Highlight (Blue Bold) */
     .term-badge {
-      display: inline-block;
-      padding: 1px 6px;
-      margin: 0 1px;
-      border-radius: 999px;
-      background: #f1f5f9;
-      color: var(--navy);
-      font-size: 10.5px;
-      font-weight: 600;
-      border: 1px solid #cbd5e1;
+      color: var(--blue);
+      font-weight: 700;
       cursor: pointer;
-      vertical-align: baseline;
+      text-decoration: none;
     }
     .term-badge:hover {
-      background: #e2e8f0;
+      text-decoration: underline;
     }
 
     .empty {
@@ -394,6 +388,106 @@
       font-size: 12px;
       line-height: 1.6;
     }
+
+    /* Term Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 580px;
+      max-height: 84vh;
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+    .modal-header {
+      background: var(--navy);
+      color: #fff;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: transparent;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .modal-close svg { width: 14px; height: 14px; }
+
+    .modal-body {
+      padding: 15px 16px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      font-size: 12.5px;
+      line-height: 1.68;
+      color: #1e293b;
+      white-space: pre-wrap;
+      word-break: keep-all;
+    }
+    .modal-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .modal-desc {
+      margin-bottom: 10px;
+      color: #334155;
+    }
+    .modal-detail {
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .modal-footer {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .btn-icon-label {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--navy);
+      background: var(--navy);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .btn-icon-label svg { width: 14px; height: 14px; }
 
     /* Toast */
     .toast {
@@ -479,7 +573,6 @@
             <span id="toggleFormLabel">새 용어</span>
           </button>
           <div class="icon-actions">
-            <!-- 저장 -->
             <button type="button" class="icon-btn primary" id="saveBtn" title="저장">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
@@ -487,14 +580,12 @@
                 <polyline points="7 3 7 8 15 8"></polyline>
               </svg>
             </button>
-            <!-- 바로 붙여넣기 (입력칸에 자동 채움) -->
             <button type="button" class="icon-btn" id="directPasteBtn" title="JSON 붙여넣어 입력칸 채우기">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="9" y="2" width="6" height="4" rx="1" ry="1"></rect>
                 <path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"></path>
               </svg>
             </button>
-            <!-- 내보내기 -->
             <button type="button" class="icon-btn" id="exportBtn" title="JSON 내보내기">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -524,6 +615,30 @@
     </main>
   </div>
 
+  <!-- Term Detail Modal -->
+  <div class="modal-backdrop" id="termModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="termModalTitle"></h2>
+        <button type="button" class="modal-close" id="closeTermModalBtn" title="닫기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="termModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-icon-label" id="closeTermModalBtn2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>확인</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -544,7 +659,7 @@
         term: "과각성 (Hyperarousal)",
         sub: "신경계 · 감정의 창",
         desc: "교감신경이 지나치게 활성화되어 불안, 분노, 압박감, 충동적 추격 반응이 강해지는 상태.",
-        detail: "감정의 창(Window of Tolerance) 위로 벗어난 상태입니다. 심박수가 빨라지고 생각이 좁아지며 문제를 즉시 해결하려는 조급함이 커집니다."
+        detail: "1. 특징\n감정의 창 위로 벗어난 상태로, 저각성과 대비되는 반응입니다."
       },
       {
         book: "《감정 수업》",
@@ -552,7 +667,7 @@
         term: "저각성 (Hypoarousal)",
         sub: "신경계 · 철수 반응",
         desc: "부교감신경의 과잉 방어로 무기력, 무감각, 침묵, 회피가 나타나는 상태.",
-        detail: "감정의 창 아래로 내려간 상태입니다. 갈등 상황에서 말이 줄어들고 머리가 하얘지며 혼자 동굴로 들어가려는 경향이 나타납니다."
+        detail: "1. 특징\n감정의 창 아래로 내려간 상태로, 과각성과 함께 신경계 불균형을 이룹니다."
       }
     ];
 
@@ -646,45 +761,33 @@
     function getActiveBookAndAuthor(fallbackBook = "", fallbackAuthor = "") {
       if (selectedBook !== ALL_BOOKS && selectedBook !== UNASSIGNED) {
         const obj = getBookObj(selectedBook);
-        return {
-          book: selectedBook,
-          author: obj?.author || fallbackAuthor || ""
-        };
+        return { book: selectedBook, author: obj?.author || fallbackAuthor || "" };
       }
       if (fallbackBook && fallbackBook !== UNASSIGNED) {
         const ensured = ensureBook(fallbackBook, fallbackAuthor);
-        return {
-          book: ensured,
-          author: getBookObj(ensured)?.author || fallbackAuthor || ""
-        };
+        return { book: ensured, author: getBookObj(ensured)?.author || fallbackAuthor || "" };
       }
-      return {
-        book: UNASSIGNED,
-        author: fallbackAuthor || ""
-      };
+      return { book: UNASSIGNED, author: fallbackAuthor || "" };
     }
 
     function renderBookSelect() {
       const select = el("bookSelect");
       const options = [
         ...books.map((b) => {
-          const cnt = notes.filter((n) => (n.book || UNASSIGNED) === b.title).length;
           const label = b.author ? `${b.title} · ${b.author}` : b.title;
-          return `<option value="${escapeHtml(b.title)}">${escapeHtml(label)} (${cnt})</option>`;
+          return `<option value="${escapeHtml(b.title)}">${escapeHtml(label)}</option>`;
         }),
-        `<option value="${ALL_BOOKS}">전체 책 (${notes.length})</option>`
+        `<option value="${ALL_BOOKS}">전체 책</option>`
       ];
       const unassignedCnt = notes.filter((n) => !n.book || n.book === UNASSIGNED).length;
       if (unassignedCnt > 0) {
-        options.push(`<option value="${UNASSIGNED}">${UNASSIGNED} (${unassignedCnt})</option>`);
+        options.push(`<option value="${UNASSIGNED}">${UNASSIGNED}</option>`);
       }
       select.innerHTML = options.join("");
 
       const valid =
         selectedBook === ALL_BOOKS || selectedBook === UNASSIGNED || getBookObj(selectedBook);
-      if (!valid) {
-        selectedBook = resolveInitialBook();
-      }
+      if (!valid) selectedBook = resolveInitialBook();
       select.value = selectedBook;
     }
 
@@ -753,72 +856,106 @@
       showToast("책이 삭제되었습니다.");
     }
 
-    function getMatchKey(term) {
-      return String(term || "").split("(")[0].trim();
+    function getMatchKeys(term) {
+      const raw = String(term || "").trim();
+      const base = raw.split("(")[0].trim();
+      const keys = new Set();
+      if (base.length >= 2) keys.add(base);
+      const parenMatch = raw.match(/\(([^)]+)\)/);
+      if (parenMatch && parenMatch[1].trim().length >= 3) {
+        keys.add(parenMatch[1].trim());
+      }
+      return [...keys];
     }
 
-    function linkifyTerms(text, currentTerm) {
-      let safe = escapeHtml(text || "");
-      const targets = notes
-        .map((n, idx) => ({ key: getMatchKey(n.term), idx, term: n.term }))
-        .filter((item) => item.key.length >= 2 && item.term !== currentTerm)
-        .sort((a, b) => b.key.length - a.key.length);
-
-      targets.forEach(({ key, idx }) => {
-        const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const regex = new RegExp(escapedKey, "g");
-        safe = safe.replace(regex, `<span class="term-badge" data-idx="${idx}">${key}</span>`);
+    function buildTermMatchers(currentTerm) {
+      const list = [];
+      notes.forEach((n, idx) => {
+        if (n.term === currentTerm) return;
+        getMatchKeys(n.term).forEach((key) => {
+          list.push({ key, idx });
+        });
       });
-      return safe;
+      list.sort((a, b) => b.key.length - a.key.length);
+      return list;
     }
 
-    function formatDetailText(text, currentTerm) {
-      const linked = linkifyTerms(text || "", currentTerm);
-      return linked
-        .split("\n")
+    function linkifyPlainSegment(segment, matchers) {
+      if (!segment || matchers.length === 0) return escapeHtml(segment);
+      const pattern = matchers
+        .map((m) => m.key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+        .join("|");
+      const regex = new RegExp(`(${pattern})`, "g");
+      const keyToIdx = new Map(matchers.map((m) => [m.key, m.idx]));
+
+      let result = "";
+      let lastIndex = 0;
+      for (const match of segment.matchAll(regex)) {
+        const start = match.index;
+        const matchedText = match[0];
+        if (start > lastIndex) {
+          result += escapeHtml(segment.slice(lastIndex, start));
+        }
+        const idx = keyToIdx.get(matchedText);
+        result += `<span class="term-badge" data-term-idx="${idx}">${escapeHtml(matchedText)}</span>`;
+        lastIndex = start + matchedText.length;
+      }
+      if (lastIndex < segment.length) {
+        result += escapeHtml(segment.slice(lastIndex));
+      }
+      return result;
+    }
+
+    function formatRichText(text, currentTerm, withSubheadings = false) {
+      const matchers = buildTermMatchers(currentTerm);
+      const lines = String(text || "").split("\n");
+      return lines
         .map((line) => {
-          if (/^\s*\d+\.\s+/.test(line)) {
-            return `<span class="detail-subheading">${line}</span>`;
-          }
-          return line;
+          const isSub = withSubheadings && /^\s*\d+\.\s+/.test(line);
+          const htmlLine = linkifyPlainSegment(line, matchers);
+          return isSub ? `<span class="detail-subheading">${htmlLine}</span>` : htmlLine;
         })
         .join("\n");
     }
 
-    function toggleCardExpand(idx) {
-      if (expandedSet.has(idx)) {
-        expandedSet.delete(idx);
-      } else {
-        expandedSet.add(idx);
-      }
-      const card = document.querySelector(`.note-card[data-idx="${idx}"]`);
-      if (card) {
-        card.classList.toggle("expanded", expandedSet.has(idx));
-      } else {
-        renderList();
-      }
+    function openTermModal(idx) {
+      const n = notes[idx];
+      if (!n) return;
+      const author = n.author || getBookObj(n.book)?.author || "";
+      el("termModalTitle").textContent = n.term;
+      el("termModalBody").innerHTML = `
+        <div class="modal-meta">${escapeHtml(n.book || UNASSIGNED)}${author ? ` · ${escapeHtml(author)}` : ""}${n.sub ? ` · ${escapeHtml(n.sub)}` : ""}</div>
+        ${n.desc ? `<div class="modal-desc">${formatRichText(n.desc, n.term, false)}</div>` : ""}
+        ${n.detail ? `<div class="modal-detail">${formatRichText(n.detail, n.term, true)}</div>` : ""}
+      `;
+      el("termModalBody").querySelectorAll(".term-badge").forEach((badge) => {
+        badge.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openTermModal(Number(badge.dataset.termIdx));
+        });
+      });
+      el("termModal").classList.add("open");
+      document.body.style.overflow = "hidden";
     }
 
-    function jumpToTerm(idx) {
-      const targetNote = notes[idx];
-      if (targetNote && targetNote.book && selectedBook !== ALL_BOOKS && targetNote.book !== selectedBook) {
-        selectedBook = targetNote.book;
-        saveLastBook(selectedBook);
-        renderBookSelect();
-      }
-      expandedSet.add(idx);
-      renderList();
-      const target = document.querySelector(`.note-card[data-idx="${idx}"]`);
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
+    function closeTermModal() {
+      el("termModal").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    function toggleCardExpand(idx) {
+      if (expandedSet.has(idx)) expandedSet.delete(idx);
+      else expandedSet.add(idx);
+      const card = document.querySelector(`.note-card[data-idx="${idx}"]`);
+      if (card) card.classList.toggle("expanded", expandedSet.has(idx));
+      else renderList();
     }
 
     function handleCardClick(e, idx) {
       const badge = e.target.closest(".term-badge");
       if (badge) {
         e.stopPropagation();
-        jumpToTerm(Number(badge.dataset.idx));
+        openTermModal(Number(badge.dataset.termIdx));
         return;
       }
       toggleCardExpand(idx);
@@ -839,7 +976,7 @@
           );
         });
 
-      el("countBadge").textContent = `${filtered.length}개`;
+      el("countBadge").textContent = `${notes.length}개`;
 
       const listEl = el("noteList");
       if (filtered.length === 0) {
@@ -879,8 +1016,8 @@
                 </button>
               </div>
             </div>
-            ${n.desc ? `<p class="note-desc" onclick="handleCardClick(event, ${n._idx})">${linkifyTerms(n.desc, n.term)}</p>` : ""}
-            ${hasDetail ? `<div class="note-detail-box" onclick="handleCardClick(event, ${n._idx})">${formatDetailText(n.detail, n.term)}</div>` : ""}
+            ${n.desc ? `<p class="note-desc" onclick="handleCardClick(event, ${n._idx})">${formatRichText(n.desc, n.term, false)}</p>` : ""}
+            ${hasDetail ? `<div class="note-detail-box" onclick="handleCardClick(event, ${n._idx})">${formatRichText(n.detail, n.term, true)}</div>` : ""}
           </article>
         `;
       }).join("");
@@ -962,8 +1099,7 @@
           renderBookSelect();
         }
 
-        const termVal = String(item.term || item.title || "").trim();
-        el("termInput").value = termVal;
+        el("termInput").value = String(item.term || item.title || "").trim();
         el("subInput").value = String(item.sub || "").trim();
         el("descInput").value = String(item.desc || "").trim();
         el("detailInput").value = String(item.detail || "").replace(/\\n/g, "\n").trim();
@@ -975,7 +1111,7 @@
             : "JSON 내용이 입력칸에 채워졌습니다. 저장을 누르세요."
         );
         return true;
-      } catch (err) {
+      } catch {
         showToast("JSON 형식을 확인하세요.");
         return false;
       }
@@ -1052,19 +1188,12 @@
       showToast("JSON 백업 파일을 저장했습니다.");
     }
 
-    // Event Bindings
     el("addBookBtn").addEventListener("click", registerBook);
-    el("newBookInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") registerBook();
-    });
-    el("newAuthorInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") registerBook();
-    });
+    el("newBookInput").addEventListener("keydown", (e) => { if (e.key === "Enter") registerBook(); });
+    el("newAuthorInput").addEventListener("keydown", (e) => { if (e.key === "Enter") registerBook(); });
     el("bookSelect").addEventListener("change", (e) => {
       selectedBook = e.target.value;
-      if (selectedBook !== ALL_BOOKS) {
-        saveLastBook(selectedBook);
-      }
+      if (selectedBook !== ALL_BOOKS) saveLastBook(selectedBook);
       renderList();
     });
     el("editBookBtn").addEventListener("click", editSelectedBook);
@@ -1086,6 +1215,12 @@
         e.preventDefault();
         fillFormFromJsonString(normalized);
       }
+    });
+
+    el("closeTermModalBtn").addEventListener("click", closeTermModal);
+    el("closeTermModalBtn2").addEventListener("click", closeTermModal);
+    el("termModal").addEventListener("click", (e) => {
+      if (e.target === el("termModal")) closeTermModal();
     });
 
     renderBookSelect();
