@@ -529,6 +529,7 @@
   <script>
     const BOOKS_KEY = "reading_note_books_v2";
     const NOTES_KEY = "reading_note_notes_v2";
+    const LAST_BOOK_KEY = "reading_note_last_book_v1";
     const ALL_BOOKS = "__ALL__";
     const UNASSIGNED = "미분류";
 
@@ -557,7 +558,7 @@
 
     let books = loadBooks();
     let notes = loadNotes();
-    let selectedBook = ALL_BOOKS;
+    let selectedBook = resolveInitialBook();
     let editingIndex = null;
     const expandedSet = new Set();
 
@@ -585,9 +586,26 @@
       }
     }
 
+    function resolveInitialBook() {
+      const saved = localStorage.getItem(LAST_BOOK_KEY);
+      if (saved && (saved === UNASSIGNED || books.some((b) => b.title === saved))) {
+        return saved;
+      }
+      if (books.length > 0) return books[0].title;
+      return UNASSIGNED;
+    }
+
+    function saveLastBook(bookTitle) {
+      if (!bookTitle || bookTitle === ALL_BOOKS) return;
+      localStorage.setItem(LAST_BOOK_KEY, bookTitle);
+    }
+
     function persistAll() {
       localStorage.setItem(BOOKS_KEY, JSON.stringify(books));
       localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+      if (selectedBook !== ALL_BOOKS) {
+        saveLastBook(selectedBook);
+      }
       renderBookSelect();
       renderList();
     }
@@ -628,22 +646,25 @@
     function renderBookSelect() {
       const select = el("bookSelect");
       const options = [
-        `<option value="${ALL_BOOKS}">전체 책 (${notes.length})</option>`,
         ...books.map((b) => {
           const cnt = notes.filter((n) => (n.book || UNASSIGNED) === b.title).length;
           const label = b.author ? `${b.title} · ${b.author}` : b.title;
           return `<option value="${escapeHtml(b.title)}">${escapeHtml(label)} (${cnt})</option>`;
-        })
+        }),
+        `<option value="${ALL_BOOKS}">전체 책 (${notes.length})</option>`
       ];
       const unassignedCnt = notes.filter((n) => !n.book || n.book === UNASSIGNED).length;
       if (unassignedCnt > 0) {
         options.push(`<option value="${UNASSIGNED}">${UNASSIGNED} (${unassignedCnt})</option>`);
       }
       select.innerHTML = options.join("");
-      select.value =
-        selectedBook === ALL_BOOKS || selectedBook === UNASSIGNED || getBookObj(selectedBook)
-          ? selectedBook
-          : ALL_BOOKS;
+
+      const valid =
+        selectedBook === ALL_BOOKS || selectedBook === UNASSIGNED || getBookObj(selectedBook);
+      if (!valid) {
+        selectedBook = resolveInitialBook();
+      }
+      select.value = selectedBook;
     }
 
     function registerBook() {
@@ -656,6 +677,7 @@
       }
       const registered = ensureBook(title, author);
       selectedBook = registered;
+      saveLastBook(registered);
       el("newBookInput").value = "";
       el("newAuthorInput").value = "";
       persistAll();
@@ -691,6 +713,7 @@
         n.book === oldTitle ? { ...n, book: cleanTitle, author: cleanAuthor || n.author || "" } : n
       );
       selectedBook = cleanTitle;
+      saveLastBook(cleanTitle);
       persistAll();
       showToast("책·저자 정보가 수정되었습니다.");
     }
@@ -703,7 +726,8 @@
       if (!confirm(`'${selectedBook}' 책을 삭제할까요?\n(용어는 '미분류'로 유지됩니다.)`)) return;
       books = books.filter((b) => b.title !== selectedBook);
       notes = notes.map((n) => (n.book === selectedBook ? { ...n, book: UNASSIGNED } : n));
-      selectedBook = ALL_BOOKS;
+      selectedBook = books.length > 0 ? books[0].title : UNASSIGNED;
+      saveLastBook(selectedBook);
       persistAll();
       showToast("책이 삭제되었습니다.");
     }
@@ -755,6 +779,12 @@
     }
 
     function jumpToTerm(idx) {
+      const targetNote = notes[idx];
+      if (targetNote && targetNote.book && selectedBook !== ALL_BOOKS && targetNote.book !== selectedBook) {
+        selectedBook = targetNote.book;
+        saveLastBook(selectedBook);
+        renderBookSelect();
+      }
       expandedSet.add(idx);
       renderList();
       const target = document.querySelector(`.note-card[data-idx="${idx}"]`);
@@ -859,6 +889,7 @@
       editingIndex = idx;
       if (n.book && n.book !== UNASSIGNED) {
         selectedBook = ensureBook(n.book, n.author || "");
+        saveLastBook(selectedBook);
       }
       el("termInput").value = n.term || "";
       el("subInput").value = n.sub || "";
@@ -902,6 +933,7 @@
         const itemAuthor = String(item.author || "").trim();
         if (item.book) {
           selectedBook = ensureBook(item.book, itemAuthor);
+          saveLastBook(selectedBook);
           renderBookSelect();
         } else if (itemAuthor && selectedBook !== ALL_BOOKS && selectedBook !== UNASSIGNED) {
           ensureBook(selectedBook, itemAuthor);
@@ -978,12 +1010,16 @@
         expandedSet.clear();
         showToast(`'${book}'에 저장되었습니다.`);
       }
+      if (book !== UNASSIGNED) {
+        selectedBook = book;
+        saveLastBook(book);
+      }
       resetForm();
       persistAll();
     }
 
     function exportJson() {
-      const payload = { books, notes };
+      const payload = { lastBook: localStorage.getItem(LAST_BOOK_KEY) || selectedBook, books, notes };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1004,6 +1040,9 @@
     });
     el("bookSelect").addEventListener("change", (e) => {
       selectedBook = e.target.value;
+      if (selectedBook !== ALL_BOOKS) {
+        saveLastBook(selectedBook);
+      }
       renderList();
     });
     el("editBookBtn").addEventListener("click", editSelectedBook);
