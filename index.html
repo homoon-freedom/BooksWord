@@ -367,6 +367,10 @@
       display: block;
     }
     .detail-subheading {
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .item-label {
       font-weight: 600;
       color: #0f172a;
     }
@@ -685,7 +689,7 @@
         term: "과각성 (Hyperarousal)",
         sub: "신경계 · 감정의 창",
         desc: "교감신경이 지나치게 활성화되어 불안, 분노, 압박감, 충동적 추격 반응이 강해지는 상태.",
-        detail: "1. 특징\n감정의 창 위로 벗어난 상태로, 저각성과 대비되는 반응입니다."
+        detail: "1. 특징\n- 주요 반응: 감정의 창 위로 벗어난 상태로, 저각성과 대비되는 반응입니다."
       },
       {
         book: "《감정 수업》",
@@ -693,7 +697,7 @@
         term: "저각성 (Hypoarousal)",
         sub: "신경계 · 철수 반응",
         desc: "부교감신경의 과잉 방어로 무기력, 무감각, 침묵, 회피가 나타나는 상태.",
-        detail: "1. 특징\n감정의 창 아래로 내려간 상태로, 과각성과 함께 신경계 불균형을 이룹니다."
+        detail: "1. 특징\n- 주요 반응: 감정의 창 아래로 내려간 상태로, 과각성과 함께 신경계 불균형을 이룹니다."
       }
     ];
 
@@ -940,11 +944,16 @@
           if (!line.trim()) {
             return `<span class="rich-line blank"></span>`;
           }
-          const isSub = withSubheadings && /^\s*\d+\.\s+/.test(line);
-          const htmlLine = linkifyPlainSegment(line, matchers);
-          return isSub
-            ? `<span class="rich-line detail-subheading">${htmlLine}</span>`
-            : `<span class="rich-line">${htmlLine}</span>`;
+          if (withSubheadings && /^\s*\d+\.\s+/.test(line)) {
+            return `<span class="rich-line detail-subheading">${linkifyPlainSegment(line, matchers)}</span>`;
+          }
+          const labelMatch = line.match(/^(\s*[-•]\s*[^:：]+[:：])(.*)$/);
+          if (labelMatch) {
+            const labelHtml = `<span class="item-label">${linkifyPlainSegment(labelMatch[1], matchers)}</span>`;
+            const restHtml = linkifyPlainSegment(labelMatch[2], matchers);
+            return `<span class="rich-line">${labelHtml}${restHtml}</span>`;
+          }
+          return `<span class="rich-line">${linkifyPlainSegment(line, matchers)}</span>`;
         })
         .join("");
     }
